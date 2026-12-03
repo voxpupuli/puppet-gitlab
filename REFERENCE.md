@@ -421,7 +421,11 @@ Default value: `undef`
 
 Data type: `Optional[Variant[Hash,Sensitive[Hash]]]`
 
-Hash of 'gitlab_pages' config parameters.
+Hash of 'gitlab_rails' config parameters. It may be `Sensitive`: the parameter and
+the content of `gitlab.rb` are then redacted from PuppetDB. A Hash from Hiera stays
+plain unless `lookup_options` sets `convert_to: Sensitive` (see the README).
+Only parameters marked `Sensitive` are redacted: secrets in other hashes are
+stored in clear.
 
 Default value: `undef`
 

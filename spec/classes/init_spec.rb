@@ -321,8 +321,9 @@ describe 'gitlab', type: :class do
 
             it 'renders gitlab.rb as for a plain hash' do
               expect(gitlab_rb[:content]).to match(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
-              expect(gitlab_rb[:content]).to include(expected_content[:gitlab_rb__ldap_servers])
-              expect(gitlab_rb[:content]).to match(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"=>"YOUR APP ID", "app_secret"=>"YOUR APP SECRET", "args"=>{"access_type"=>"offline", "approval_prompt"=>""}, "name"=>"google_oauth2"}\]$})
+              expect(gitlab_rb[:content]).to match(%r{^\s*gitlab_rails\['ldap_servers'\] = \{})
+              expect(gitlab_rb[:content]).to match(%r{"password"\s*=>\s*"_the_password_of_the_bind_user"})
+              expect(gitlab_rb[:content]).to match(%r{"app_secret"\s*=>\s*"YOUR APP SECRET"})
               expect(gitlab_rb[:content]).not_to include('Sensitive')
             end
 

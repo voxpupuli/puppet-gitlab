@@ -293,7 +293,7 @@ primary causes.
 Here is an example how to configure LDAP using Hiera. The bind password is a
 secret: `lookup_options` turns the hash into a `Sensitive[Hash]`, so neither the
 `gitlab_rails` parameter nor the content of `gitlab.rb` is stored in PuppetDB
-(and Puppet no longer shows a diff of `gitlab.rb`). Without it, a Hiera hash
+(and Puppet redacts any diff of `gitlab.rb`). Without it, a Hiera hash
 stays plain and the password is stored in clear. Only parameters marked
 `Sensitive` are redacted: `gitlab_rails` is the only hash that accepts it, and
 secrets set in the other hashes are still stored in clear.

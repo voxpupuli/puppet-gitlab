@@ -130,7 +130,7 @@ describe 'gitlab', type: :class do
           it {
             is_expected.to contain_file('/etc/gitlab/gitlab.rb')
               .with_content(%r{^\s*alertmanager\['enable'\] = true$})
-              .with_content(%r{^\s*alertmanager\['flags'\] = {"cluster.advertise-address"=>"127.0.0.1:9093"}$})
+              .with_content(%r{^\s*alertmanager\['flags'\] = {"cluster.advertise-address"\s*=>\s*"127.0.0.1:9093"}$})
           }
         end
 
@@ -218,7 +218,7 @@ describe 'gitlab', type: :class do
 
           it {
             is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-              .with_content(%r{^\s*praefect\['virtual_storage'\] = \{"default"=>\{"host01"=>\{"address"=>"tcp://host01:8075", "token"=>"xxx-xxx-xxx"\}, "host02"=>\{"address"=>"tcp://host02:8075", "token"=>"xxx-xxx-xxx"\}\}\}$})
+              .with_content(%r{^\s*praefect\['virtual_storage'\] = \{"default"\s*=>\s*\{"host01"\s*=>\s*\{"address"\s*=>\s*"tcp://host01:8075", "token"\s*=>\s*"xxx-xxx-xxx"\}, "host02"\s*=>\s*\{"address"\s*=>\s*"tcp://host02:8075", "token"\s*=>\s*"xxx-xxx-xxx"\}\}\}$})
           }
         end
 
@@ -330,8 +330,8 @@ describe 'gitlab', type: :class do
           it {
             is_expected.to contain_file('/etc/gitlab/gitlab.rb')
               .with_content(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
-              .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers])}}m)
-              .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"=>"YOUR APP ID", "app_secret"=>"YOUR APP SECRET", "args"=>{"access_type"=>"offline", "approval_prompt"=>""}, "name"=>"google_oauth2"}\]$})
+              .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers]).gsub('=>', '\s*=>\s*')}}m)
+              .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"\s*=>\s*"YOUR APP ID", "app_secret"\s*=>\s*"YOUR APP SECRET", "args"\s*=>\s*\{"access_type"\s*=>\s*"offline", "approval_prompt"\s*=>\s*""\}, "name"\s*=>\s*"google_oauth2"}\]$})
           }
         end
 
@@ -378,7 +378,7 @@ describe 'gitlab', type: :class do
 
           it {
             is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-              .with_content(%r{^\s*gitlab_rails\['rack_attack_git_basic_auth'\] = {"bantime"=>3600, "enable"=>true, "findtime"=>60, "ip_whitelist"=>\["127.0.0.1", "10.0.0.0"\], "maxretry"=>10}$})
+              .with_content(%r{^\s*gitlab_rails\['rack_attack_git_basic_auth'\] = {"bantime"\s*=>\s*3600, "enable"\s*=>\s*true, "findtime"\s*=>\s*60, "ip_whitelist"\s*=>\s*\["127.0.0.1", "10.0.0.0"\], "maxretry"\s*=>\s*10}$})
           }
         end
 
@@ -441,7 +441,7 @@ describe 'gitlab', type: :class do
 
           it do
             is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-              .with_content(%r{\s*#{Regexp.quote(expected_content[:datadirs])}}m)
+              .with_content(%r{\s*#{Regexp.quote(expected_content[:datadirs]).gsub('=>', '\s*=>\s*')}}m)
           end
         end
 

@@ -62,7 +62,12 @@
 # @param gitlab_ci Hash of 'gitlab_ci' config parameters.
 # @param gitlab_kas Hash of 'gitlab_kas' config parameters.
 # @param gitlab_pages Hash of 'gitlab_pages' config parameters.
-# @param gitlab_rails Hash of 'gitlab_pages' config parameters.
+# @param gitlab_rails
+#   Hash of 'gitlab_rails' config parameters. It may be `Sensitive`: the parameter and
+#   the content of `gitlab.rb` are then redacted from PuppetDB. A Hash from Hiera stays
+#   plain unless `lookup_options` sets `convert_to: Sensitive` (see the README).
+#   Only parameters marked `Sensitive` are redacted: secrets in other hashes are
+#   stored in clear.
 # @param gitlab_sshd Hash of 'gitlab_sshd' config parameters.
 # @param gitlab_workhorse Hash of 'gitlab_workhorse' config parameters.
 # @param grafana Hash of 'grafana' config parameters.
@@ -165,7 +170,7 @@ class gitlab (
   Optional[Hash]                      $gitlab_ci                       = undef,
   Optional[Hash]                      $gitlab_kas                      = undef,
   Optional[Hash]                      $gitlab_pages                    = undef,
-  Optional[Hash]                      $gitlab_rails                    = undef,
+  Optional[Variant[Hash,Sensitive[Hash]]] $gitlab_rails                = undef,
   Optional[Hash]                      $gitlab_sshd                     = undef,
   Optional[Hash]                      $grafana                         = undef,
   Optional[Hash]                      $high_availability               = undef,

@@ -119,9 +119,16 @@ class gitlab::omnibus_config (
         source => $source_config_file,
       }
     } else {
+      $gitlab_rails_unwrap = $gitlab_rails.unwrap
+      $_rendered_config = template('gitlab/gitlab.rb.erb')
+      # gitlab.rb holds the unwrapped gitlab_rails: keep it out of PuppetDB too
+      $_config_content = $gitlab_rails ? {
+        Sensitive => Sensitive($_rendered_config),
+        default   => $_rendered_config,
+      }
       file { $config_file:
         *       => $config_file_attributes,
-        content => template('gitlab/gitlab.rb.erb');
+        content => $_config_content;
       }
     }
   }

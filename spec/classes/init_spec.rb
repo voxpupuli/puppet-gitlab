@@ -333,6 +333,23 @@ describe 'gitlab', type: :class do
               .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers])}}m)
               .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"=>"YOUR APP ID", "app_secret"=>"YOUR APP SECRET", "args"=>{"access_type"=>"offline", "approval_prompt"=>""}, "name"=>"google_oauth2"}\]$})
           }
+
+          it { expect(catalogue.resource('File', '/etc/gitlab/gitlab.rb').sensitive_parameters).not_to include(:content) }
+
+          context 'when the hash is Sensitive' do
+            let(:params) { { gitlab_rails: sensitive(super()[:gitlab_rails]) } }
+            let(:gitlab_rb) { catalogue.resource('File', '/etc/gitlab/gitlab.rb') }
+
+            it 'renders gitlab.rb as for a plain hash' do
+              expect(gitlab_rb[:content]).to match(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
+              expect(gitlab_rb[:content]).to match(%r{^\s*gitlab_rails\['ldap_servers'\] = \{})
+              expect(gitlab_rb[:content]).to match(%r{"password"\s*=>\s*"_the_password_of_the_bind_user"})
+              expect(gitlab_rb[:content]).to match(%r{"app_secret"\s*=>\s*"YOUR APP SECRET"})
+              expect(gitlab_rb[:content]).not_to include('Sensitive')
+            end
+
+            it { expect(gitlab_rb.sensitive_parameters).to include(:content) }
+          end
         end
 
         describe 'gitlab_git_http_server with hash value' do

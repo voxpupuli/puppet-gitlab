@@ -83,13 +83,12 @@ describe 'gitlab', type: :class do
                   systemctl cat gitlab-runsvdir >/dev/null 2>&1 &&
                   ! systemctl is-active --quiet gitlab-runsvdir; then
                   systemctl start gitlab-runsvdir || exit 1
-                  for i in 1 2 3; do
-                    /usr/bin/gitlab-ctl start && exit 0
-                    sleep 2
-                  done
-                  exit 1
                 fi
-                /usr/bin/gitlab-ctl start
+                for i in 1 2 3; do
+                  /usr/bin/gitlab-ctl start && exit 0
+                  sleep 2
+                done
+                exit 1
                 '
               START
             )
@@ -113,13 +112,12 @@ describe 'gitlab', type: :class do
                   systemctl cat my-runsvdir >/dev/null 2>&1 &&
                   ! systemctl is-active --quiet my-runsvdir; then
                   systemctl start my-runsvdir || exit 1
-                  for i in 1 2 3; do
-                    /opt/bin/my-ctl start && exit 0
-                    sleep 2
-                  done
-                  exit 1
                 fi
-                /opt/bin/my-ctl start
+                for i in 1 2 3; do
+                  /opt/bin/my-ctl start && exit 0
+                  sleep 2
+                done
+                exit 1
                 '
               START
             )

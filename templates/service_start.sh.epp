@@ -1,0 +1,23 @@
+<%- | String $service_name, String $service_exec | -%>
+<%#
+  Start command of the gitlab-runsvdir service. gitlab-ctl talks to the runit
+  supervisors, which run under the systemd unit of this service: once that
+  unit is stopped (systemctl stop), gitlab-ctl start fails with "runsv not
+  running". So the unit is started first, then gitlab-ctl start is retried
+  while the supervisors come up. Without systemd, without that unit, or with
+  the unit active, only gitlab-ctl start runs.
+
+  gitlab::service runs this script as /bin/sh -c '<script>': it must not
+  contain a single quote, which would end that quoted argument early.
+-%>
+if [ -d /run/systemd/system ] &&
+  systemctl cat <%= $service_name %> >/dev/null 2>&1 &&
+  ! systemctl is-active --quiet <%= $service_name %>; then
+  systemctl start <%= $service_name %> || exit 1
+  for i in 1 2 3; do
+    <%= $service_exec %> start && exit 0
+    sleep 2
+  done
+  exit 1
+fi
+<%= $service_exec %> start

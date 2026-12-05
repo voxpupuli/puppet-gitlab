@@ -316,30 +316,52 @@ gitlab::gitlab_rails:
 
 Configuration of the embedded NGINX instance is handled by the
 `/etc/gitlab/gitlab.rb` file. Details on available configuration options are
-available at [https://docs.gitlab.com/omnibus/settings/nginx.html][NGINX settings].
-Options listed there can be passed in to the `nginx` parameter as a hash.
-For example, to enable redirection from HTTP to HTTPS:
+available in the [NGINX settings][13] documentation.
+
+In GitLab 19.2 and later, the settings of the GitLab application's server block
+(HTTPS redirect, certificate, headers, listen port...) live under
+`gitlab_rails['nginx']`, so they go in the `nginx` key of the `gitlab_rails`
+parameter. For example, to enable redirection from HTTP to HTTPS and set the
+certificate and key location:
+
+```puppet
+class { 'gitlab':
+  external_url => 'https://gitlab.mydomain.tld',
+  gitlab_rails => {
+    nginx => {
+      redirect_http_to_https => true,
+      ssl_certificate        => '/etc/pki/tls/certs/gitlab.mydomain.tld.crt',
+      ssl_certificate_key    => '/etc/pki/tls/private/gitlab.mydomain.tld.key',
+    },
+  },
+}
+```
+
+The certificate and key can be anywhere NGINX can read them. When they are not
+set, GitLab looks for `/etc/gitlab/ssl/<host>.crt` and `/etc/gitlab/ssl/<host>.key`,
+where `<host>` is the host name of `external_url`.
+
+The `nginx` parameter remains for the settings of the NGINX daemon itself, such
+as `enable`, `worker_processes`, `hide_server_tokens` or the `gzip_*` settings:
 
 ```puppet
 class { 'gitlab':
   external_url => 'https://gitlab.mydomain.tld',
   nginx        => {
-    redirect_http_to_https => true,
+    worker_processes => 4,
   },
 }
 ```
 
-Similarly, the certificate and key location can be configured as follows:
+Before GitLab 19.2, the server block settings go in the `nginx` parameter
+(`nginx['redirect_http_to_https']`, `nginx['ssl_certificate']`...). GitLab 19.2
+and later still apply them from there, with a deprecation warning at reconfigure.
 
-```puppet
-class { 'gitlab':
-  external_url => 'https://gitlab.mydomain.tld',
-  nginx        => {
-    ssl_certificate     => '/etc/gitlab/ssl/gitlab.example.com.crt',
-    ssl_certificate_key => '/etc/gitlab/ssl/gitlab.example.com.key'
-  },
-}
-```
+The NGINX settings of GitLab Pages and of the container registry are separate:
+they are set in `gitlab_pages['nginx']` and `registry['nginx']` (the `nginx` key
+of the `gitlab_pages` and `registry` parameters), and are not inherited from
+`gitlab_rails['nginx']`. The `pages_nginx` and `registry_nginx` parameters write
+the deprecated `pages_nginx[...]` and `registry_nginx[...]` keys.
 
 ### Skip Auto Reconfigure (formerly Skip Auto Migrations)
 
@@ -520,7 +542,7 @@ broader community is able to maintain the module.‚
 [10]: https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template
 [11]: https://github.com/voxpupuli/puppet-gitlab/issues/213
 [12]: https://docs.gitlab.com/ee/administration/high_availability/gitlab.html#extra-configuration-for-additional-gitlab-application-servers
-[13]: https://docs.gitlab.com/omnibus/settings/nginx.html
+[13]: https://docs.gitlab.com/omnibus/settings/nginx/
 [14]: https://docs.gitlab.com/omnibus/update/README.html#zero-downtime-updates
 [15]: https://docs.gitlab.com/ee/administration/operations/fast_ssh_key_lookup.html
 [16]: https://puppet.com/docs/pe/2017.3/orchestrator/running_tasks.html

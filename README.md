@@ -312,6 +312,60 @@ gitlab::gitlab_rails:
       user_filter: ''
 ```
 
+### Object storage configuration example
+
+Each key of a configuration hash such as `gitlab_rails` is written to
+`gitlab.rb` as one assignment, and nested hashes and arrays are written as Ruby
+literals. Settings that GitLab documents one nested key at a time, such as the
+[consolidated object storage form][24], can therefore be passed as one nested
+hash:
+
+```yaml
+gitlab::gitlab_rails:
+  object_store:
+    enabled: true
+    proxy_download: false
+    connection:
+      provider: 'AWS'
+      region: 'eu-central-1'
+      aws_access_key_id: '<AWS_ACCESS_KEY_ID>'
+      aws_secret_access_key: '<AWS_SECRET_ACCESS_KEY>'
+    storage_options:
+      server_side_encryption: 'aws:kms'
+      server_side_encryption_kms_key_id: '<arn:aws:kms:xxx>'
+    objects:
+      artifacts:
+        bucket: 'gitlab-artifacts'
+      lfs:
+        bucket: 'gitlab-lfs'
+      uploads:
+        bucket: 'gitlab-uploads'
+      external_diffs:
+        bucket: 'gitlab-mr-diffs'
+      packages:
+        bucket: 'gitlab-packages'
+      dependency_proxy:
+        bucket: 'gitlab-dependency-proxy'
+      terraform_state:
+        bucket: 'gitlab-terraform-state'
+      ci_secure_files:
+        bucket: 'gitlab-ci-secure-files'
+      pages:
+        bucket: 'gitlab-pages'
+```
+
+This renders as a single line, which GitLab reads the same way as the
+`gitlab_rails['object_store']['enabled'] = true` form of its documentation:
+
+```ruby
+gitlab_rails['object_store'] = {"connection"=>{"aws_access_key_id"=>"<AWS_ACCESS_KEY_ID>", ...}, "enabled"=>true, "objects"=>{"artifacts"=>{"bucket"=>"gitlab-artifacts"}, ...}, "proxy_download"=>false, "storage_options"=>{...}}
+```
+
+*Note:* string values that look like numbers are written as numbers, so a
+bucket named `12345` becomes the integer `12345`. A leading zero is parsed as
+octal, so a bucket named `01234` becomes `668`, and `1e5` becomes the float
+`100000.0`. Quoting the value in YAML does not prevent this.
+
 ### NGINX Configuration
 
 Configuration of the embedded NGINX instance is handled by the
@@ -531,3 +585,4 @@ broader community is able to maintain the module.‚
 [21]: https://docs.gitlab.com/ee/system_hooks/system_hooks.html
 [22]: https://docs.gitlab.com/ee/administration/file_hooks.html
 [23]: https://docs.gitlab.com/ee/administration/operations/gitlab_sshd.html
+[24]: https://docs.gitlab.com/administration/object_storage/#configure-a-single-storage-connection-for-all-object-types-consolidated-form

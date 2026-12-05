@@ -18,7 +18,12 @@ class gitlab::service (
 ) {
   if $service_manage {
     $restart = "${service_exec} restart"
-    $start = "${service_exec} start"
+    # Starts the systemd unit first when it was stopped (see the template)
+    $start_script = epp('gitlab/service_start.sh.epp', {
+      'service_name' => $service_name,
+      'service_exec' => $service_exec,
+    })
+    $start = "/bin/sh -c '${start_script}'"
     $stop = "${service_exec} stop"
     $status = "${service_exec} status"
 

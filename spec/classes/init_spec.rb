@@ -72,6 +72,56 @@ describe 'gitlab', type: :class do
           it {
             is_expected.to contain_service('gitlab-runsvdir').without_notify
           }
+
+          it {
+            is_expected.to contain_service('gitlab-runsvdir').with(
+              status: '/usr/bin/gitlab-ctl status',
+              stop: '/usr/bin/gitlab-ctl stop',
+              restart: '/usr/bin/gitlab-ctl restart',
+              start: <<~START.chomp,
+                /bin/sh -c 'if [ -d /run/systemd/system ] &&
+                  systemctl cat gitlab-runsvdir >/dev/null 2>&1 &&
+                  ! systemctl is-active --quiet gitlab-runsvdir; then
+                  systemctl start gitlab-runsvdir || exit 1
+                fi
+                for i in 1 2 3; do
+                  /usr/bin/gitlab-ctl start && exit 0
+                  sleep 2
+                done
+                exit 1
+                '
+              START
+            )
+          }
+        end
+
+        describe 'service_manage with a custom service_name and service_exec' do
+          let(:params) do
+            { service_manage: true,
+              service_name: 'my-runsvdir',
+              service_exec: '/opt/bin/my-ctl', }
+          end
+
+          it {
+            is_expected.to contain_service('my-runsvdir').with(
+              status: '/opt/bin/my-ctl status',
+              stop: '/opt/bin/my-ctl stop',
+              restart: '/opt/bin/my-ctl restart',
+              start: <<~START.chomp,
+                /bin/sh -c 'if [ -d /run/systemd/system ] &&
+                  systemctl cat my-runsvdir >/dev/null 2>&1 &&
+                  ! systemctl is-active --quiet my-runsvdir; then
+                  systemctl start my-runsvdir || exit 1
+                fi
+                for i in 1 2 3; do
+                  /opt/bin/my-ctl start && exit 0
+                  sleep 2
+                done
+                exit 1
+                '
+              START
+            )
+          }
         end
 
         describe 'service_provider_restart' do

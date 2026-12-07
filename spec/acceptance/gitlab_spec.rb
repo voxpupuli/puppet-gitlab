@@ -1,11 +1,17 @@
 require 'spec_helper_acceptance'
 
+# The acceptance node runs in a container (docker or lxc). Kernel parameters
+# are read-only there, and the gitlab-ce post-install script fails on
+# `sysctl -e --system` with "permission denied" for privileged keys.
+# package['modify_kernel_parameters'] = false keeps the package from applying
+# and reloading /etc/sysctl.d.
 describe 'gitlab class' do
   context 'default parameters' do
     it 'idempotently with no errors' do
       pp = <<-EOS
       class { 'gitlab':
         external_url => "http://${facts['networking']['fqdn']}",
+        package      => { 'modify_kernel_parameters' => false },
       }
       EOS
 
@@ -40,6 +46,7 @@ describe 'gitlab class' do
       <<-EOS
       class { 'gitlab':
         external_url   => "http://${facts['networking']['fqdn']}",
+        package        => { 'modify_kernel_parameters' => false },
         service_manage => true,
       }
       EOS

@@ -25,4 +25,21 @@ configure_beaker do |host|
   )
 
   apply_manifest_on(host, tzdata, catch_failures: true)
+
+  # apt::keyring installs the GitLab key from https://packages.gitlab.com/gpg.key.
+  # OpenVox uses the Last-Modified header as the checksum for http sources when
+  # the server sends no checksum header, and packages.gitlab.com regenerates
+  # that file regularly. Every apply then rewrites
+  # /etc/apt/keyrings/gitlab_ce.asc and the idempotency test fails.
+  # Preseed the key with a later mtime so the suite does not depend on when the
+  # file was last regenerated upstream.
+  keyring = %(
+    exec { 'gitlab_apt_keyring_preseed':
+      command => ['/bin/sh', '-c', 'mkdir -p /etc/apt/keyrings && curl -fsSL https://packages.gitlab.com/gpg.key -o /etc/apt/keyrings/gitlab_ce.asc && touch --date="+1 day" /etc/apt/keyrings/gitlab_ce.asc'],
+      creates => '/etc/apt/keyrings/gitlab_ce.asc',
+      path    => ['/usr/bin', '/bin'],
+    }
+  )
+
+  apply_manifest_on(host, keyring, catch_failures: true)
 end

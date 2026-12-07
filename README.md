@@ -162,6 +162,11 @@ not normally need to be triggered by puppet.
 
 If you find yourself needing to modify this behavior, you can set
 `service_manage => true` to have puppet ensure the service is running.
+If the `gitlab-runsvdir` systemd unit itself was stopped (for example with
+`systemctl stop gitlab-runsvdir`), puppet starts the unit with `systemctl`
+before running `gitlab-ctl start`. `gitlab-ctl start` is tried up to three
+times: it can fail while a service waits for another one that it starts later
+(gitlab-kas for redis), although GitLab comes up moments later.
 
 Setting `service_provider_restart => true` will cause puppet to trigger a
 `gitlab-ctl restart` command to be issued following any configuration change

@@ -93,6 +93,7 @@ The following parameters are available in the `gitlab` class:
 * [`praefect`](#-gitlab--praefect)
 * [`postgresql`](#-gitlab--postgresql)
 * [`prometheus`](#-gitlab--prometheus)
+* [`prometheus_monitoring`](#-gitlab--prometheus_monitoring)
 * [`prometheus_monitoring_enable`](#-gitlab--prometheus_monitoring_enable)
 * [`redis`](#-gitlab--redis)
 * [`redis_master_role`](#-gitlab--redis_master_role)
@@ -633,11 +634,19 @@ Hash of 'prometheus' config parameters.
 
 Default value: `undef`
 
-##### <a name="-gitlab--prometheus_monitoring_enable"></a>`prometheus_monitoring_enable`
+##### <a name="-gitlab--prometheus_monitoring"></a>`prometheus_monitoring`
 
 Data type: `Optional[Boolean]`
 
 Enable/disable prometheus support.
+
+Default value: `undef`
+
+##### <a name="-gitlab--prometheus_monitoring_enable"></a>`prometheus_monitoring_enable`
+
+Data type: `Optional[Boolean]`
+
+Deprecated alias of prometheus_monitoring.
 
 Default value: `undef`
 

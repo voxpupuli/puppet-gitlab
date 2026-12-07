@@ -63,15 +63,16 @@ roles <%= decorate(@roles) %>
 git_data_dirs(<%= decorate(@git_data_dirs) %>)
 
 <%- end -%>
-<%- if @gitlab_rails -%>
+<%- unless @gitlab_rails_unwrap.nil? -%>
 
 ############################
 # gitlab.yml configuration #
 ############################
 
-<%- @gitlab_rails.keys.sort.each do |k| -%>
-gitlab_rails['<%= k -%>'] = <%= decorate(@gitlab_rails[k]) %>
-<%- end end -%>
+<%- @gitlab_rails_unwrap.keys.sort.each do |k| -%>
+gitlab_rails['<%= k -%>'] = <%= decorate(@gitlab_rails_unwrap[k]) %>
+<%- end -%>
+<%- end -%>
 <%- if @user -%>
 
 ###############

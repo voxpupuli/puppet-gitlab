@@ -374,22 +374,14 @@ describe 'gitlab', type: :class do
           let(:expected_content) do
             {
               gitlab_rb__ldap_servers: %(gitlab_rails['ldap_servers'] = {"main"=>{"active_directory"=>true, "allow_username_or_email_login"=>false, "base"=>"", "bind_dn"=>"_the_full_dn_of_the_user_you_will_bind_with", "block_auto_created_users"=>false, "host"=>"_your_ldap_server", "label"=>"LDAP", "method"=>"plain", "password"=>"_the_password_of_the_bind_user", "port"=>389, "uid"=>"sAMAccountName", "user_filter"=>""}}\n),
-              gitlab_rb__ldap_servers_ruby4: %(gitlab_rails['ldap_servers'] = {"main" => {"active_directory" => true, "allow_username_or_email_login" => false, "base" => "", "bind_dn" => "_the_full_dn_of_the_user_you_will_bind_with", "block_auto_created_users" => false, "host" => "_your_ldap_server", "label" => "LDAP", "method" => "plain", "password" => "_the_password_of_the_bind_user", "port" => 389, "uid" => "sAMAccountName", "user_filter" => ""}}\n),
             }
           end
 
           it {
-            if RUBY_VERSION.to_f >= 4.0
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
-                .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers_ruby4])}}m)
-                .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"\s*=>\s*"YOUR APP ID", "app_secret"\s*=>\s*"YOUR APP SECRET", "args"\s*=>\s*\{"access_type"\s*=>\s*"offline", "approval_prompt"\s*=>\s*""\}, "name"\s*=>\s*"google_oauth2"}\]$})
-            else
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
-                .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers])}}m)
-                .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"\s*=>\s*"YOUR APP ID", "app_secret"\s*=>\s*"YOUR APP SECRET", "args"\s*=>\s*\{"access_type"\s*=>\s*"offline", "approval_prompt"\s*=>\s*""\}, "name"\s*=>\s*"google_oauth2"}\]$})
-            end
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{^\s*gitlab_rails\['ldap_enabled'\] = true$})
+              .with_content(%r{\s*#{Regexp.quote(expected_content[:gitlab_rb__ldap_servers]).gsub('=>', '\s*=>\s*')}}m)
+              .with_content(%r{^\s*gitlab_rails\['omniauth_providers'\] = \[{"app_id"\s*=>\s*"YOUR APP ID", "app_secret"\s*=>\s*"YOUR APP SECRET", "args"\s*=>\s*\{"access_type"\s*=>\s*"offline", "approval_prompt"\s*=>\s*""\}, "name"\s*=>\s*"google_oauth2"}\]$})
           }
 
           it { expect(catalogue.resource('File', '/etc/gitlab/gitlab.rb').sensitive_parameters).not_to include(:content) }
@@ -437,18 +429,12 @@ describe 'gitlab', type: :class do
           let(:expected_content) do
             {
               gitlab_rb__object_store: %(gitlab_rails['object_store'] = {"connection"=>{"aws_access_key_id"=>"AWS_ACCESS_KEY_ID", "aws_secret_access_key"=>"AWS_SECRET_ACCESS_KEY", "provider"=>"AWS", "region"=>"eu-central-1"}, "enabled"=>true, "objects"=>{"artifacts"=>{"bucket"=>"gitlab-artifacts"}, "lfs"=>{"bucket"=>"gitlab-lfs"}, "uploads"=>{"bucket"=>"gitlab-uploads"}}, "proxy_download"=>false, "storage_options"=>{"server_side_encryption"=>"aws:kms", "server_side_encryption_kms_key_id"=>"arn:aws:kms:eu-central-1:123456789012:key/example"}}\n),
-              gitlab_rb__object_store_ruby4: %(gitlab_rails['object_store'] = {"connection" => {"aws_access_key_id" => "AWS_ACCESS_KEY_ID", "aws_secret_access_key" => "AWS_SECRET_ACCESS_KEY", "provider" => "AWS", "region" => "eu-central-1"}, "enabled" => true, "objects" => {"artifacts" => {"bucket" => "gitlab-artifacts"}, "lfs" => {"bucket" => "gitlab-lfs"}, "uploads" => {"bucket" => "gitlab-uploads"}}, "proxy_download" => false, "storage_options" => {"server_side_encryption" => "aws:kms", "server_side_encryption_kms_key_id" => "arn:aws:kms:eu-central-1:123456789012:key/example"}}\n),
             }
           end
 
           it {
-            if RUBY_VERSION.to_f >= 4.0
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{^#{Regexp.quote(expected_content[:gitlab_rb__object_store_ruby4])}}m)
-            else
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{^#{Regexp.quote(expected_content[:gitlab_rb__object_store])}}m)
-            end
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{^#{Regexp.quote(expected_content[:gitlab_rb__object_store]).gsub('=>', '\s*=>\s*')}}m)
           }
         end
 
@@ -553,18 +539,12 @@ describe 'gitlab', type: :class do
           let(:expected_content) do
             {
               datadirs: %(git_data_dirs({"default"=>{"path"=>"/git-data/data"}})\n),
-              datadirs_ruby4: %(git_data_dirs({"default" => {"path" => "/git-data/data"}})\n),
             }
           end
 
           it do
-            if RUBY_VERSION.to_f >= 4.0
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{\s*#{Regexp.quote(expected_content[:datadirs_ruby4])}}m)
-            else
-              is_expected.to contain_file('/etc/gitlab/gitlab.rb')
-                .with_content(%r{\s*#{Regexp.quote(expected_content[:datadirs])}}m)
-            end
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{\s*#{Regexp.quote(expected_content[:datadirs]).gsub('=>', '\s*=>\s*')}}m)
           end
         end
 

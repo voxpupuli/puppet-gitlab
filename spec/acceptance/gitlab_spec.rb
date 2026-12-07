@@ -34,4 +34,44 @@ describe 'gitlab class' do
       its(:stdout) { is_expected.to match %r{<div class="js-non-oauth-login">} }
     end
   end
+
+  context 'with service_manage' do
+    let(:pp) do
+      <<-EOS
+      class { 'gitlab':
+        external_url   => "http://${facts['networking']['fqdn']}",
+        service_manage => true,
+      }
+      EOS
+    end
+
+    it 'applies idempotently with no errors' do
+      apply_manifest(pp, catch_failures: true)
+      apply_manifest(pp, catch_changes: true)
+    end
+
+    it 'starts GitLab again after gitlab-ctl stop' do
+      # gitlab-ctl stop exits non-zero when a service (puma) takes more than
+      # 7 seconds to stop: wait until every service is down
+      shell('gitlab-ctl stop || true')
+      shell('timeout 300 sh -c "while gitlab-ctl status | grep ^run: >/dev/null; do sleep 2; done"')
+      apply_manifest(pp, catch_failures: true)
+      apply_manifest(pp, catch_changes: true)
+    end
+
+    it 'starts GitLab again after systemctl stop gitlab-runsvdir' do
+      shell('systemctl stop gitlab-runsvdir')
+      apply_manifest(pp, catch_failures: true)
+      apply_manifest(pp, catch_changes: true)
+    end
+
+    describe service('gitlab-runsvdir') do
+      it { is_expected.to be_running }
+      it { is_expected.to be_enabled }
+    end
+
+    describe command('gitlab-ctl status') do
+      its(:exit_status) { is_expected.to eq 0 }
+    end
+  end
 end

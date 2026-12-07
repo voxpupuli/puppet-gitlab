@@ -385,6 +385,42 @@ describe 'gitlab', type: :class do
           }
         end
 
+        describe 'gitlab_rails with object_store in the consolidated form' do
+          let(:params) do
+            { gitlab_rails: {
+              'object_store' => {
+                'enabled' => true,
+                'proxy_download' => false,
+                'connection' => {
+                  'provider' => 'AWS',
+                  'region' => 'eu-central-1',
+                  'aws_access_key_id' => 'AWS_ACCESS_KEY_ID',
+                  'aws_secret_access_key' => 'AWS_SECRET_ACCESS_KEY',
+                },
+                'storage_options' => {
+                  'server_side_encryption' => 'aws:kms',
+                  'server_side_encryption_kms_key_id' => 'arn:aws:kms:eu-central-1:123456789012:key/example',
+                },
+                'objects' => {
+                  'artifacts' => { 'bucket' => 'gitlab-artifacts' },
+                  'lfs' => { 'bucket' => 'gitlab-lfs' },
+                  'uploads' => { 'bucket' => 'gitlab-uploads' },
+                },
+              },
+            } }
+          end
+          let(:expected_content) do
+            {
+              gitlab_rb__object_store: %(gitlab_rails['object_store'] = {"connection"=>{"aws_access_key_id"=>"AWS_ACCESS_KEY_ID", "aws_secret_access_key"=>"AWS_SECRET_ACCESS_KEY", "provider"=>"AWS", "region"=>"eu-central-1"}, "enabled"=>true, "objects"=>{"artifacts"=>{"bucket"=>"gitlab-artifacts"}, "lfs"=>{"bucket"=>"gitlab-lfs"}, "uploads"=>{"bucket"=>"gitlab-uploads"}}, "proxy_download"=>false, "storage_options"=>{"server_side_encryption"=>"aws:kms", "server_side_encryption_kms_key_id"=>"arn:aws:kms:eu-central-1:123456789012:key/example"}}\n),
+            }
+          end
+
+          it {
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{^#{Regexp.quote(expected_content[:gitlab_rb__object_store])}}m)
+          }
+        end
+
         describe 'gitlab_git_http_server with hash value' do
           let(:params) do
             { gitlab_git_http_server: {

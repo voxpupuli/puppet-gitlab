@@ -556,6 +556,28 @@ describe 'gitlab', type: :class do
           }
         end
 
+        describe 'prometheus_monitoring' do
+          let(:params) { { prometheus_monitoring: false } }
+
+          it {
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{^\s*prometheus_monitoring\['enable'\] = false$})
+          }
+        end
+
+        describe 'prometheus_monitoring with the deprecated prometheus_monitoring_enable' do
+          let(:params) { { prometheus_monitoring_enable: true } }
+
+          it {
+            is_expected.to contain_file('/etc/gitlab/gitlab.rb')
+              .with_content(%r{^\s*prometheus_monitoring\['enable'\] = true$})
+          }
+
+          it {
+            is_expected.to contain_notify("DEPRECATION: 'prometheus_monitoring_enable' is deprecated, use 'prometheus_monitoring' instead")
+          }
+        end
+
         describe 'gitlab_exporter' do
           let(:params) do
             { gitlab_exporter: {

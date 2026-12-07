@@ -53,7 +53,15 @@ class gitlab::omnibus_config (
   $praefect = $gitlab::praefect
   $postgresql = $gitlab::postgresql
   $prometheus = $gitlab::prometheus
-  $prometheus_monitoring_enable = $gitlab::prometheus_monitoring_enable
+  if $gitlab::prometheus_monitoring != undef {
+    $prometheus_monitoring = $gitlab::prometheus_monitoring
+  } else {
+    $prometheus_monitoring = $gitlab::prometheus_monitoring_enable
+    # Throw deprecation warning if prometheus_monitoring_enable is used
+    if $gitlab::prometheus_monitoring_enable != undef {
+      notify { "DEPRECATION: 'prometheus_monitoring_enable' is deprecated, use 'prometheus_monitoring' instead": }
+    }
+  }
   $redis = $gitlab::redis
   $redis_master_role = $gitlab::redis_master_role
   $redis_slave_role = $gitlab::redis_slave_role

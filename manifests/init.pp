@@ -89,7 +89,8 @@
 # @param praefect Hash of 'praefect' config parameters.
 # @param postgresql Hash of 'postgresql' config parameters.
 # @param prometheus Hash of 'prometheus' config parameters.
-# @param prometheus_monitoring_enable Enable/disable prometheus support.
+# @param prometheus_monitoring Enable/disable prometheus support.
+# @param prometheus_monitoring_enable Deprecated alias of prometheus_monitoring.
 # @param redis Hash of 'redis' config parameters.
 # @param redis_master_role To enable Redis master role for the node.
 # @param redis_slave_role To enable Redis slave role for the node.
@@ -199,6 +200,7 @@ class gitlab (
   Optional[Hash]                      $postgresql                      = undef,
   Optional[Hash]                      $praefect                        = undef,
   Optional[Hash]                      $prometheus                      = undef,
+  Optional[Boolean]                   $prometheus_monitoring           = undef,
   Optional[Boolean]                   $prometheus_monitoring_enable    = undef,
   Optional[Hash]                      $redis                           = undef,
   Optional[Boolean]                   $redis_master_role               = undef,
